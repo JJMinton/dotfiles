@@ -82,13 +82,13 @@
           {
             "type": "agent",
             "prompt": "File(s) were just written or edited. Hook input: $ARGUMENTS\nExtract the file path from tool_input.file_path. If the changed file is itself a documentation file (README, CHANGELOG, anything under docs/), do nothing and stop; otherwise, read the changed file and decide whether any of these docs are affected:\n1. CHANGELOG.md — add a concise entry under an Unreleased section if the change is a meaningful feature, fix, or behaviour change (not a config tweak or linting edit).\n2. README.md — update if the change affects public-facing usage, CLI args, configuration keys, or capabilities.\n3. Any other .md files in docs/ that describe what was changed.\nOnly edit files that genuinely need updating. If nothing needs updating, do nothing. If the document changes are substantial, notify the user.",
-            "model": "haiku",
+            "model": "claude-haiku-4-5-20251001",
             "statusMessage": "Checking if docs need updating..."
           },
           {
             "type": "agent",
             "prompt": "If the current revision description starts with \"CLAUDE BUGFIX: \", look at the mutable ancestor revisions, and rebase the bufix after that change with `rebase -r @ -A ...`. If there are no relevant revisions, change the description to start with \"CLAUDE:\".",
-            "model": "haiku",
+            "model": "claude-haiku-4-5-20251001",
             "statusMessage": "Refactoring bugfixes..."
           }
         ]
@@ -99,7 +99,9 @@
     "claude-model-router-hook@claude-model-router-hook": true,
     "kiln-setup@kiln-marketplace": true,
     "superpowers@claude-plugins-official": true,
-    "cbci-jenkinsfile@cbci-marketplace": true
+    "cbci-jenkinsfile@cbci-marketplace": true,
+    "skill-doctor@skill-doctor": true,
+    "skill-creator@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "claude-model-router-hook": {
@@ -118,6 +120,12 @@
       "source": {
         "source": "git",
         "url": "git@git.autodesk.com:cloud-ci/ai-rules.git"
+      }
+    },
+    "skill-doctor": {
+      "source": {
+        "source": "github",
+        "repo": "MindiveLabs/skill-doctor"
       }
     }
   },
