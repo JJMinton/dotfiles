@@ -8,8 +8,10 @@
 # ```nixos-rebuild switch -I nixos-config=./configuration.nix```
 # Consider using -p to name the build
 
-{ config, pkgs, lib, callPackage, ... }: 
-
+{ config, pkgs, lib, callPackage, ... }:
+let
+  lanInterface = "enp4s0";
+in
 {
 
   imports =
@@ -30,9 +32,9 @@
   # Per-interface useDHCP will be mandatory in the future, so this generated config
   # replicates the default behaviour.
   networking.useDHCP = false;
-  networking.interfaces.enp4s0.useDHCP = true;
+  networking.interfaces.${lanInterface}.useDHCP = true;
 
-  # networking.hostName = "nixos"; # Define your hostname.
+  networking.hostName = "homeassistant";
   networking.networkmanager.enable = true;
 
   # Configure network proxy if necessary
@@ -151,8 +153,38 @@
   services.gnome.gnome-keyring.enable = true;
   security.pam.services.lightdm.enableGnomeKeyring = true;
 
-  # Enable the OpenSSH daemon.
-  services.openssh.enable = true;
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    openFirewall = true;
+    publish = {
+      enable = true;
+      addresses = true;
+      workstation = true;
+    };
+  };
+
+  services.nginx = {
+    enable = true;
+    virtualHosts."homeassistant.local" = {
+      default = true;
+      locations."/" = {
+        proxyPass = "http://127.0.0.1:8123";
+        proxyWebsockets = true;
+      };
+    };
+  };
+
+ networking.firewall.interfaces.${lanInterface} = {
+   allowedUDPPorts = [ 5353 ];
+   allowedTCPPorts = [ 22 80 ];
+ };
+
+  # Enable the OpenSSH daemon and allow SSH from the LAN.
+  services.openssh = {
+    enable = true;
+    openFirewall = false;
+  };
   # security.sudo.extraRules = [
   #   { groups = [ "sudo" ]; commands = [ "ALL" ]; };
   # ];
@@ -177,6 +209,7 @@
 
   services.home-assistant = {
     enable = true;
+    openFirewall = false;
     config = {
       homeassistant = {
         name = "Home";
